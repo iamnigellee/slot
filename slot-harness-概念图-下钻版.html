@@ -23,7 +23,7 @@
         border-radius:14px;cursor:pointer;font-size:12px}
   .vbtn.active{background:var(--accent);color:#04101f;border-color:var(--accent);font-weight:600}
   .wrap{display:flex;min-height:calc(100vh - 168px)}
-  .board{flex:1;padding:20px 28px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;overflow:auto}
+  .board{flex:1;padding:20px 28px;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;overflow:auto}
   .col h2{font-size:13px;margin:0 0 10px;color:var(--accent);position:sticky;top:0;
           background:var(--bg);padding:4px 0}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
@@ -36,6 +36,8 @@
   .card .badge{float:right;font-size:10px;padding:1px 6px;border-radius:8px;background:var(--chip);color:var(--dim)}
   .badge.new{background:rgba(63,185,80,.15);color:var(--new)}
   .badge.core{background:rgba(240,136,62,.15);color:var(--core)}
+  .badge.def{background:rgba(165,127,255,.15);color:#a57fff}
+  .badge.data{background:rgba(88,166,255,.15);color:var(--accent)}
   aside{width:420px;border-left:1px solid var(--line);padding:22px;overflow:auto;
         background:var(--panel)}
   aside.empty{color:var(--dim);display:flex;align-items:center;justify-content:center;text-align:center}
@@ -62,6 +64,12 @@
     <span><i class="dot" style="background:#8b949e"></i>既有词(nplan/ncrew 沿用)</span>
     <span><i class="dot" style="background:#3fb950"></i>slot 新词(共 6 个)</span>
     <span><i class="dot" style="background:#f0883e"></i>运行时耐久核心</span>
+    <span><i class="dot" style="background:#a57fff"></i>定义面(pipeline 元模型)</span>
+  </div>
+  <div class="legend" style="margin-top:6px">
+    三面分工:<b style="color:#a57fff">定义面</b>(pipeline=应该怎么走)·
+    <b style="color:var(--core)">控制面</b>(待办/信号/动作账=跑到哪、稳不稳)·
+    <b style="color:var(--accent)">数据面</b>(Dossier=产物是什么、流到哪)
   </div>
 </header>
 
@@ -74,6 +82,7 @@
   <button class="vbtn" data-v="durable">耐久</button>
   <button class="vbtn" data-v="signal">信号</button>
   <button class="vbtn" data-v="growth">成长</button>
+  <button class="vbtn" data-v="pipeline">pipeline 结合</button>
 </div>
 
 <div class="wrap">
@@ -90,6 +99,7 @@ const GROUPS = [
   {id:"C", name:"执行管控"},
   {id:"D", name:"运行时耐久"},
   {id:"E", name:"评估与成长"},
+  {id:"F", name:"定义面 · pipeline 元模型"},
 ];
 
 // 视角 → 高亮模块集合
@@ -101,6 +111,8 @@ const VIEWS = {
   durable: ["task","signal","ledger","loop-advance","loop-timer","loop-patrol","execpool"],
   signal: ["signal","loop-advance","task","loop-timer"],
   growth: ["eval","promote","mode","perm"],
+  pipeline: ["p-node","p-gate","p-dossier","p-resource","p-subflow","p-actor",
+             "task","signal","ledger","skill","connector","instance","perm"],
 };
 
 const M = [
@@ -221,6 +233,39 @@ const M = [
   what:"生命周期的配置模式(Hiring/Training/Intern/Active)。",not:"不是四套系统,不引入新机制。",deps:["promote"],
   drill:["= 调三开关:沙箱(隔离↔生产)·审批(全审批↔按Policy)·评估(高强度↔周期)。",
          "不设硬性最长实习期,但有停滞预警/长期未达标提醒;用户可随时辞退。"]},
+
+ // F 定义面 · pipeline 元模型(每个构件映射到 slot 运行面)
+ {id:"p-node",g:"F",nm:"节点 Node",kind:"def",tag:"业务最小执行单元(模板)",depLabel:"映射到 slot",
+  what:"8 字段自描述的业务最小执行单元,是模板。",not:"不是运行实例(那是待办)。",deps:["task"],
+  drill:["8 字段:touchpoint/role/input/capability/tool/output/gate/persist。",
+         "一个节点被触发执行一次 = 立一件【待办】(模板→实例,类比 Template→Instance)。",
+         "capability→Skill · tool→Connector · owner Actor→数字员工。"]},
+ {id:"p-gate",g:"F",nm:"路由 gate(Switch/Fork/Join)",kind:"def",tag:"往哪走",depLabel:"映射到 slot",
+  what:"gate.routes 决定流向:分支/并行/汇合/回流/兜底。",not:"不需要新构件,复用信号+待办。",deps:["signal","task"],
+  drill:["Switch=gate.eval 选一条 when→派生那条待办。",
+         "Fork=多 when 命中→派生多件待办并行(推进循环多开)。",
+         "Join=下游 input.join=all→待办睡【等输入】,Dossier 集齐产物才进。",
+         "回流/兜底=指向上游/default→派生对应待办,Dossier 已写内容保留。"]},
+ {id:"p-dossier",g:"F",nm:"Dossier(数据面)",kind:"data",tag:"产物黑板",depLabel:"对接 slot",
+  what:"全程共享的产物黑板;节点不直连,只跟它读写。slot 借入作数据面。",not:"不是控制面;不承担就绪真相(那由待办状态表达)。",deps:["task","signal"],
+  drill:["single 单实例档案 / multi 批次台账(每实体带计量+质检)。",
+         "下游就绪 = input.requires 的产物是否已在 Dossier。",
+         "产物写入后投『内部唤醒』信号→唤醒等它的下游待办。",
+         "★修正基线 §8:砍的是 ndot 就绪账本,这个是数据面 Dossier,回来了。"]},
+ {id:"p-resource",g:"F",nm:"资源 Resource",kind:"def",tag:"用什么机",depLabel:"映射到 slot",
+  what:"可复用、带状态机、需占用释放的设备/产线/库位/库存/人。",not:"不是产物(产物被消耗,资源被占用)。",deps:["task","ledger"],
+  drill:["状态机:空闲/占用/待清洁/维护。",
+         "input.uses_resource→待办睡【等资源】,等『资源释放』信号。",
+         "占/放是对外动作→走动作账(崩溃重试不重复占机)。"]},
+ {id:"p-subflow",g:"F",nm:"子流程 Subflow",kind:"def",tag:"可复用节点序列",depLabel:"映射到 slot",
+  what:"参数化、可复用的节点序列模板。",not:"不是单个节点。",deps:["task"],
+  drill:["ref_subflow(参数)→运行时展开成一组父子待办(根id/父id 挂住整组)。",
+         "对应『可复用 agent 编排单元』。"]},
+ {id:"p-actor",g:"F",nm:"角色 Actor",kind:"def",tag:"谁来干",depLabel:"映射到 slot",
+  what:"人/数字员工的统一抽象(type:human|digital),一等实体,自带 capabilities。",not:"不是节点(角色被节点引用)。",deps:["instance","perm"],
+  drill:["owner Actor(digital)= 跑这件待办的数字员工。",
+         "approver→审批(待办转等回执);contributor/reviewer→协作。",
+         "autonomy(advisory/semi/auto)↔ 权限 L1-L4(取更保守者,管理员天花板优先)。"]},
 ];
 
 const board = document.getElementById("board");
@@ -239,7 +284,9 @@ function render(){
       c.className = "card" + (sel===m.id?" sel":"");
       c.dataset.id = m.id;
       const badge = m.kind==="new" ? '<span class="badge new">新词</span>'
-                  : m.core ? '<span class="badge core">核心</span>' : '';
+                  : m.core ? '<span class="badge core">核心</span>'
+                  : m.kind==="def" ? '<span class="badge def">定义面</span>'
+                  : m.kind==="data" ? '<span class="badge data">数据面</span>' : '';
       c.innerHTML = `${badge}<div class="nm">${m.nm}</div><div class="tag">${m.tag}</div>`;
       c.onclick = ()=>select(m.id);
       col.appendChild(c);
@@ -258,10 +305,10 @@ function select(id){
      : '<span style="color:var(--dim)">无</span>';
   detail.innerHTML = `
     <div class="dname">${m.nm}</div>
-    <div class="dgrp">${GROUPS.find(g=>g.id===m.g).name}${m.kind==="new"?" · slot 新词":m.core?" · 耐久核心":""}</div>
+    <div class="dgrp">${GROUPS.find(g=>g.id===m.g).name}${m.kind==="new"?" · slot 新词":m.core?" · 耐久核心":m.kind==="def"?" · 定义面构件":m.kind==="data"?" · 数据面":""}</div>
     <div class="sec"><div class="k">是什么</div><div class="v">${m.what}</div></div>
     <div class="sec"><div class="k">不是什么</div><div class="v notwhat">${m.not}</div></div>
-    <div class="sec"><div class="k">依赖谁</div><div class="v">${depsHtml}</div></div>
+    <div class="sec"><div class="k">${m.depLabel||"依赖谁"}</div><div class="v">${depsHtml}</div></div>
     <div class="sec"><div class="k">下钻详情</div><ul class="drill">${m.drill.map(d=>`<li>${d}</li>`).join("")}</ul></div>
   `;
   document.querySelectorAll(".card").forEach(c=>c.classList.toggle("sel",c.dataset.id===id));
