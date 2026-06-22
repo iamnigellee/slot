@@ -23,12 +23,18 @@ Model 通用,差异化全在 Harness。一个**数字员工** = 一套 Harness �
 
 ---
 
-## 先看哪份(两份就够)
+## 先看哪份
 
 | 顺序 | 文档 | 讲什么 | 什么时候看 |
 |---|---|---|---|
-| ① | [运行时设计 · 基线](docs/superpowers/specs/2026-06-22-slot-harness-runtime-design.md) | **怎么跑**:机制、状态机、三表、只做一次协议、生命周期、端到端例子 | 建心智、看机制 |
-| ② | [模块词典与关系图](docs/superpowers/specs/2026-06-22-slot-harness-模块与关系图.md) | **有什么、怎么连**:五组名词词典、六视角关系图、主关系图、职责边界 | 查名词、看模块怎么咬合 |
+| ★ | [**产品设计文档**(完整)](docs/superpowers/specs/2026-06-22-slot-产品设计文档.md) | **四面框架整合稿**:语义/定义/控制/数据 + 建筑行业两例(新建/维修) | 看全局,首选 |
+| ① | [运行时设计 · 基线](docs/superpowers/specs/2026-06-22-slot-harness-runtime-design.md) | 控制面**怎么跑**:机制、状态机、三表、只做一次、生命周期 | 钻控制面机制 |
+| ② | [模块词典与关系图](docs/superpowers/specs/2026-06-22-slot-harness-模块与关系图.md) | **有什么、怎么连**:名词词典、关系图、职责边界 | 查名词 |
+| ③ | [下钻设计 L2](docs/superpowers/specs/2026-06-22-slot-harness-下钻设计-L2.md) | 四块下钻到字段/状态边/规则/时序 | 钻细节 |
+| ④ | [slot × 节点元模型 结合](docs/superpowers/specs/2026-06-22-slot-×-pipeline元模型-结合设计.md) | 定义面与控制面怎么咬合 | 看接缝 |
+| ⑤ | [本体×节点元模型×slot 层次类比](docs/superpowers/specs/2026-06-22-ontology-pipeline-slot-层次类比.md) | 地图→路线→开车 | 建直觉 |
+
+> **用词更新(2026-06-22)**:`ontology 切片`→**本体拼图**;`pipeline 元模型`→**节点元模型**。以产品设计文档为准;早期 spec 与 HTML 图沿用旧词,语义不变。
 
 读法:先 ① 第 1-5 节建立"怎么跑"的心智,遇到名词不清就翻 ② 第 2 节词典,想看模块怎么连就看 ② 第 3-4 节图。
 
