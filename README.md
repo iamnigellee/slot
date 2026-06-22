@@ -23,16 +23,15 @@ Model 通用,差异化全在 Harness。一个**数字员工** = 一套 Harness �
 
 ---
 
-## 先看哪份
+## 现行依据(只看这一份)
 
-| 顺序 | 文档 | 讲什么 | 什么时候看 |
-|---|---|---|---|
-| ★ | [**产品设计文档**(完整)](docs/superpowers/specs/2026-06-22-slot-产品设计文档.md) | **四面框架整合稿**:语义/定义/控制/数据 + 建筑行业两例(新建/维修) | 看全局,首选 |
-| ① | [运行时设计 · 基线](docs/superpowers/specs/2026-06-22-slot-harness-runtime-design.md) | 控制面**怎么跑**:机制、状态机、三表、只做一次、生命周期 | 钻控制面机制 |
-| ② | [模块词典与关系图](docs/superpowers/specs/2026-06-22-slot-harness-模块与关系图.md) | **有什么、怎么连**:名词词典、关系图、职责边界 | 查名词 |
-| ③ | [下钻设计 L2](docs/superpowers/specs/2026-06-22-slot-harness-下钻设计-L2.md) | 四块下钻到字段/状态边/规则/时序 | 钻细节 |
-| ④ | [slot × 节点元模型 结合](docs/superpowers/specs/2026-06-22-slot-×-pipeline元模型-结合设计.md) | 定义面与控制面怎么咬合 | 看接缝 |
-| ⑤ | [本体×节点元模型×slot 层次类比](docs/superpowers/specs/2026-06-22-ontology-pipeline-slot-层次类比.md) | 地图→路线→开车 | 建直觉 |
+[**slot 产品设计文档**](docs/superpowers/specs/2026-06-22-slot-产品设计文档.md) —— 干净独立的完整设计稿:四面框架(语义/定义/控制/数据)+ 建筑行业两例(新建/维修)。从头读不需要任何历史背景。
+
+配套可视化:
+- [概念图 · 下钻版](slot-harness-概念图-下钻版.html) —— 模块词典 + 六组 + 七视角(含 pipeline 结合)
+- [层次类比图 · 地图→路线→开车](slot-类比栈-地图到开车.html)
+
+> 早期设计推演稿(带来历与旧词)已归档到 [`docs/superpowers/specs/archive/`](docs/superpowers/specs/archive/),仅供追溯,不作现行依据。
 
 读法:先 ① 第 1-5 节建立"怎么跑"的心智,遇到名词不清就翻 ② 第 2 节词典,想看模块怎么连就看 ② 第 3-4 节图。
 
