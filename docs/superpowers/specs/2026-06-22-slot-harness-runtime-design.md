@@ -362,7 +362,7 @@ Hiring ──► Training ──► Intern ──► Active
 | events 表 | 信号表 |
 | Reducer / Scheduler / Reconciler / Executor | 推进 / 定时 / 巡检 / 执行池 |
 | 幂等键不含 attempt | 登记键不含重试次数 |
-| Dossier(就绪真相账本) | 不引入——就绪状态直接看待办状态 + 下游输入是否齐 |
+| Dossier(ndot 的就绪真相账本) | 不引入这种;就绪状态直接看待办状态。**注**:产物数据面用 pipeline 元模型的 Dossier(single/multi),那是数据面不是控制面,见《slot × pipeline 元模型结合设计》§5 |
 | 七不变量 | 收敛成 3 条自检规则 |
 | 七条线 / 字段域 CAS | 不引入——单机用待办级串行就够,规模问题留 Phase 2 |
 
