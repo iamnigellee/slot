@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>slot · 地图→路线→开车 层次类比图</title>
+<style>
+  :root{
+    --bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--dim:#8b949e;
+    --sem:#a57fff;--def:#3fb950;--ctrl:#f0883e;--data:#58a6ff;--opt:#8b949e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;
+       background:var(--bg);color:var(--text)}
+  header{padding:22px 30px 12px}
+  h1{margin:0 0 4px;font-size:21px}
+  .sub{color:var(--dim);font-size:13px}
+  .wrap{display:flex;gap:26px;padding:14px 30px 30px;align-items:flex-start;flex-wrap:wrap}
+  .stack{flex:1;min-width:520px;max-width:760px}
+  .arrowcol{position:relative}
+  .layer{display:grid;grid-template-columns:88px 1fr 110px;gap:14px;align-items:center;
+          background:var(--panel);border:1px solid var(--line);border-left-width:5px;
+          border-radius:10px;padding:14px 16px;margin:0 0 4px;cursor:default;transition:.15s}
+  .layer:hover{transform:translateX(3px)}
+  .layer .icon{font-size:30px;text-align:center}
+  .layer .mid .nm{font-weight:700;font-size:15px}
+  .layer .mid .role{color:var(--dim);font-size:12.5px;margin-top:2px}
+  .layer .mid .kw{margin-top:6px;font-size:11.5px;color:var(--dim)}
+  .layer .mid .kw span{background:#21262d;border:1px solid var(--line);padding:1px 7px;
+        border-radius:9px;margin-right:5px;display:inline-block;margin-top:3px}
+  .face{font-size:12px;text-align:center;padding:4px 0;border-radius:8px;font-weight:600}
+  .down{text-align:center;color:var(--line);font-size:18px;line-height:1;margin:1px 0}
+  /* face colors */
+  .l-sem{border-left-color:var(--sem)} .f-sem{background:rgba(165,127,255,.15);color:var(--sem)}
+  .l-def{border-left-color:var(--def)} .f-def{background:rgba(63,185,80,.15);color:var(--def)}
+  .l-opt{border-left-color:var(--opt);border-style:dashed} .f-opt{background:#21262d;color:var(--dim)}
+  .l-ctrl{border-left-color:var(--ctrl)} .f-ctrl{background:rgba(240,136,62,.15);color:var(--ctrl)}
+  .l-data{border-left-color:var(--data)} .f-data{background:rgba(88,166,255,.15);color:var(--data)}
+  .l-cross{border-left-color:#d2a8ff;border-style:dotted} .f-cross{background:#21262d;color:#d2a8ff}
+  .rail{width:330px;flex-shrink:0}
+  .rail h2{font-size:13px;color:var(--text);margin:4px 0 10px}
+  .callout{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:12px}
+  .callout .t{font-weight:700;font-size:13.5px;margin-bottom:5px}
+  .callout .t .vs{color:#f85149;font-weight:700}
+  .callout p{margin:5px 0 0;font-size:12.8px;color:var(--text)}
+  .callout .a{color:var(--dim)} .callout .b{color:var(--text)}
+  .example{margin:6px 30px 34px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .example h2{font-size:14px;margin:0 0 12px}
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;background:#0d1117;border:1px solid var(--line);border-radius:8px;
+        padding:10px 12px;position:relative;margin-right:22px;margin-bottom:10px}
+  .step:after{content:"▶";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--line)}
+  .step:last-child:after{content:""}
+  .step .s-face{font-size:11px;font-weight:700;margin-bottom:4px}
+  .step .s-txt{font-size:12.5px}
+  footer{padding:0 30px 26px;color:var(--dim);font-size:12px}
+  .legend{padding:0 30px 6px;color:var(--dim);font-size:12px}
+  .legend b{font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>slot · 「地图 → 路线 → 开车」层次类比图</h1>
+  <div class="sub">同一件事的四个面 + 两个关键区别。ontology 是地图,pipeline 是画好的路线,slot 是真把车开完的司机。</div>
+</header>
+
+<div class="legend">
+  四个面:<b style="color:var(--sem)">语义面</b> · <b style="color:var(--def)">定义面</b> ·
+  <b style="color:var(--ctrl)">控制面</b> · <b style="color:var(--data)">数据面</b>　|　虚线 = 可选层,点线 = 跨层
+</div>
+
+<div class="wrap">
+  <!-- 类比栈 -->
+  <div class="stack">
+    <div class="layer l-sem">
+      <div class="icon">🗺️</div>
+      <div class="mid">
+        <div class="nm">地图 — Ontology</div>
+        <div class="role">有哪些东西、怎么连。可能性空间,本身不指路。</div>
+        <div class="kw"><span>Entity 实体</span><span>Action 动作</span><span>Resource 资源</span><span>Constraint 约束</span></div>
+      </div>
+      <div class="face f-sem">语义面</div>
+    </div>
+    <div class="down">↓ 在地图上画路线</div>
+
+    <div class="layer l-def">
+      <div class="icon">🧭</div>
+      <div class="mid">
+        <div class="nm">路线规划 — pipeline 元模型</div>
+        <div class="role">画在地图上的行程:带岔路(Switch)、并行(Fork/Join)、绕行(回流)、备胎(兜底)。<b>事先画好,不是每次现找。</b></div>
+        <div class="kw"><span>节点 Node</span><span>路由 gate</span><span>资源</span><span>子流程</span><span>角色 Actor</span></div>
+      </div>
+      <div class="face f-def">定义面</div>
+    </div>
+    <div class="down">↓ (新场景才需要现算路线)</div>
+
+    <div class="layer l-opt">
+      <div class="icon">🔍</div>
+      <div class="mid">
+        <div class="nm">实时找路 — AI 编排 Orchestrator(可选)</div>
+        <div class="role">没有预制路线时,按意图当场在地图上算一条。成熟业务用预制路线,不走这层。</div>
+        <div class="kw"><span>意图理解</span><span>任务分解</span><span>计划生成</span></div>
+      </div>
+      <div class="face f-opt">可选</div>
+    </div>
+    <div class="down">↓ 拿到路线,开始开车</div>
+
+    <div class="layer l-ctrl">
+      <div class="icon">🚚</div>
+      <div class="mid">
+        <div class="nm">开这趟车 — slot 待办 / 信号 / 动作账</div>
+        <div class="role">真把车开完:会堵车(等资源)、半路停车过夜(挂起睡)、熄火重启(崩溃恢复)、过路费只交一次(只做一次)。</div>
+        <div class="kw"><span>待办</span><span>信号</span><span>动作账</span><span>睡醒/恢复/只做一次</span></div>
+      </div>
+      <div class="face f-ctrl">控制面</div>
+    </div>
+    <div class="down">↕ 车上拉的货,沿途装卸</div>
+
+    <div class="layer l-data">
+      <div class="icon">📦</div>
+      <div class="mid">
+        <div class="nm">车上的货 — Dossier</div>
+        <div class="role">产物是什么、流到哪。节点不直连,只往这块黑板读写。</div>
+        <div class="kw"><span>single 单实例</span><span>multi 批次台账</span><span>产物/计量/质检</span></div>
+      </div>
+      <div class="face f-data">数据面</div>
+    </div>
+    <div class="down">⟳ 全程辅助</div>
+
+    <div class="layer l-cross">
+      <div class="icon">🔊</div>
+      <div class="mid">
+        <div class="nm">导航说人话 — harness 组装</div>
+        <div class="role">把这段路相关的地图切片(Ontology Slice)+ 技能 + 记忆拼成 prompt,让 Model 看懂这段路再开。</div>
+        <div class="kw"><span>System Prompt 6 层</span><span>切片注入</span><span>Hooks 贯穿</span></div>
+      </div>
+      <div class="face f-cross">跨层</div>
+    </div>
+  </div>
+
+  <!-- 三个校准 -->
+  <div class="rail">
+    <h2>三个关键区别(别混)</h2>
+    <div class="callout">
+      <div class="t">地图 <span class="vs">≠</span> 路线</div>
+      <p><span class="a">地图(Ontology)</span>是<b>所有可能</b>——有哪些地方、怎么连。<span class="b">路线(pipeline)</span>是<b>选定的走法</b>,还带岔路和备胎。地图不指路,路线才指路。</p>
+    </div>
+    <div class="callout">
+      <div class="t">预制路线 <span class="vs">≠</span> 实时找路</div>
+      <p><b>pipeline</b> 是<b>事先画死</b>的(成熟业务,路怎么走已知,稳)。<b>Orchestrator</b> 是<b>现算</b>的(新场景,让 AI 在地图上当场规划)。两者产出都是"带分支的路线",一个画好、一个现算。</p>
+    </div>
+    <div class="callout">
+      <div class="t">规划 <span class="vs">≠</span> 实际开</div>
+      <p>路线画好只是<b>计划</b>。<b>slot 待办</b>才是真开的<b>这一趟</b>——会堵车、会中途停、会熄火重启,过路费只交一次。规划面对应 pipeline,开车面对应 slot 运行时。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 一个请求穿过全栈 -->
+<div class="example">
+  <h2>一个请求怎么穿过全栈 —— 「每周费用汇总,中途遇大额需审批」</h2>
+  <div class="flow">
+    <div class="step"><div class="s-face" style="color:var(--sem)">语义面 地图</div><div class="s-txt">地图上有[费用/汇总/审批/金额阈值]这些概念和关系</div></div>
+    <div class="step"><div class="s-face" style="color:var(--def)">定义面 路线</div><div class="s-txt">pipeline 选定"汇总路线",中途有"金额>阈值→审批"岔路</div></div>
+    <div class="step"><div class="s-face" style="color:var(--ctrl)">控制面 开车</div><div class="s-txt">立待办开车;到审批岔路停车睡两天,主管批了再续</div></div>
+    <div class="step"><div class="s-face" style="color:var(--data)">数据面 货</div><div class="s-txt">汇总产物写进 Dossier;发卡/发汇总走动作账只一次</div></div>
+    <div class="step"><div class="s-face" style="color:#d2a8ff">跨层 导航</div><div class="s-txt">全程把财务切片+Skill+记忆注入,让 Model 看懂这段路</div></div>
+  </div>
+</div>
+
+<footer>来源:《slot×pipeline 元模型结合设计》+ ontology↔pipeline 关系讨论 · 离线可用,无外部依赖</footer>
+</body>
+</html>
