@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>slot harness 概念图 · 下钻版</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --dim:#8b949e;
+    --accent:#58a6ff; --new:#3fb950; --core:#f0883e; --chip:#21262d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;
+       background:var(--bg);color:var(--text)}
+  header{padding:20px 28px;border-bottom:1px solid var(--line)}
+  h1{margin:0 0 4px;font-size:20px}
+  .sub{color:var(--dim);font-size:13px}
+  .legend{margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .views{padding:14px 28px;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .views .lab{color:var(--dim);font-size:12px;margin-right:4px}
+  .vbtn{background:var(--chip);border:1px solid var(--line);color:var(--text);padding:5px 11px;
+        border-radius:14px;cursor:pointer;font-size:12px}
+  .vbtn.active{background:var(--accent);color:#04101f;border-color:var(--accent);font-weight:600}
+  .wrap{display:flex;min-height:calc(100vh - 168px)}
+  .board{flex:1;padding:20px 28px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;overflow:auto}
+  .col h2{font-size:13px;margin:0 0 10px;color:var(--accent);position:sticky;top:0;
+          background:var(--bg);padding:4px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+        margin-bottom:9px;cursor:pointer;transition:.15s}
+  .card:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .card.dim{opacity:.25}
+  .card .nm{font-weight:600;font-size:13px}
+  .card .tag{font-size:11px;color:var(--dim);margin-top:2px}
+  .card .badge{float:right;font-size:10px;padding:1px 6px;border-radius:8px;background:var(--chip);color:var(--dim)}
+  .badge.new{background:rgba(63,185,80,.15);color:var(--new)}
+  .badge.core{background:rgba(240,136,62,.15);color:var(--core)}
+  aside{width:420px;border-left:1px solid var(--line);padding:22px;overflow:auto;
+        background:var(--panel)}
+  aside.empty{color:var(--dim);display:flex;align-items:center;justify-content:center;text-align:center}
+  .dname{font-size:18px;font-weight:700}
+  .dgrp{font-size:12px;color:var(--dim);margin-bottom:14px}
+  .sec{margin:14px 0}
+  .sec .k{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+  .sec .v{font-size:13.5px}
+  .notwhat{color:#f0883e}
+  ul.drill{margin:6px 0 0;padding-left:18px}
+  ul.drill li{margin:5px 0;font-size:13px}
+  .deps{display:flex;gap:6px;flex-wrap:wrap}
+  .deps span{background:var(--chip);border:1px solid var(--line);padding:2px 8px;border-radius:10px;font-size:12px;cursor:pointer}
+  .deps span:hover{border-color:var(--accent);color:var(--accent)}
+  footer{padding:12px 28px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+  code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>slot harness · 概念图(下钻版)</h1>
+  <div class="sub">数字员工 = 配置绑定 ⊕ Model。点任意模块 → 看「是什么 / 不是什么 / 依赖谁 / 下钻详情」。顶部切视角高亮相关模块。</div>
+  <div class="legend">
+    <span><i class="dot" style="background:#8b949e"></i>既有词(nplan/ncrew 沿用)</span>
+    <span><i class="dot" style="background:#3fb950"></i>slot 新词(共 6 个)</span>
+    <span><i class="dot" style="background:#f0883e"></i>运行时耐久核心</span>
+  </div>
+</header>
+
+<div class="views">
+  <span class="lab">视角:</span>
+  <button class="vbtn active" data-v="all">全部</button>
+  <button class="vbtn" data-v="bind">静态绑定</button>
+  <button class="vbtn" data-v="assemble">装配</button>
+  <button class="vbtn" data-v="run">运行</button>
+  <button class="vbtn" data-v="durable">耐久</button>
+  <button class="vbtn" data-v="signal">信号</button>
+  <button class="vbtn" data-v="growth">成长</button>
+</div>
+
+<div class="wrap">
+  <div class="board" id="board"></div>
+  <aside id="detail" class="empty">← 点左侧任意模块查看下钻详情</aside>
+</div>
+
+<footer>来源:《slot 运行时设计基线》+《模块与关系图》+《下钻设计 L2》 · 新词增量 0 · 离线可用,无外部依赖</footer>
+
+<script>
+const GROUPS = [
+  {id:"A", name:"主体与身份"},
+  {id:"B", name:"能力装配"},
+  {id:"C", name:"执行管控"},
+  {id:"D", name:"运行时耐久"},
+  {id:"E", name:"评估与成长"},
+];
+
+// 视角 → 高亮模块集合
+const VIEWS = {
+  all: null,
+  bind: ["instance","binding-cfg","onto","skill","connector","hooks","memory","perm"],
+  assemble: ["sysprompt","onto","skill","connector","memory","policy"],
+  run: ["sysprompt","hooks","policy","perm","connector","memory","eval"],
+  durable: ["task","signal","ledger","loop-advance","loop-timer","loop-patrol","execpool"],
+  signal: ["signal","loop-advance","task","loop-timer"],
+  growth: ["eval","promote","mode","perm"],
+};
+
+const M = [
+ // A 主体与身份
+ {id:"tenant",g:"A",nm:"Tenant 租户",kind:"keep",tag:"企业,隔离最外层",
+  what:"一个企业,数据隔离的最外层。",not:"不是单个用户。",deps:[],
+  drill:["所有查询带 租户id;模板共享层、实例/连接器/策略/费用归租户层。"]},
+ {id:"template",g:"A",nm:"Template 模板",kind:"keep",tag:"数字员工蓝本(共享)",
+  what:"平台/构建端发布的数字员工蓝本,共享供给。",not:"不是运行实体。",deps:["tenant"],
+  drill:["fork 出 Instance 后两者各走各的路;模板发新版不影响已有实例(完全隔离)。"]},
+ {id:"instance",g:"A",nm:"Instance 数字员工",kind:"keep",tag:"运行实体,企业资产",
+  what:"Template fork 出的运行实体,企业资产。运行的主体。",not:"不是模板。",deps:["template"],
+  drill:["数字员工 ID 是全链路身份锚点:认证/权限/记忆/审计都按它走。",
+         "= 配置绑定 ⊕ Model = Agent。"]},
+ {id:"binding-cfg",g:"A",nm:"配置绑定",kind:"new",tag:"五样绑定",
+  what:"数字员工绑定的五样:认知/能力/约束/记忆/身份。",not:"不是配置流程(那是构建期)。",
+  deps:["onto","skill","connector","hooks","memory","perm"],
+  drill:["认知=Ontology切片 · 能力=Skill Binding+Connector · 约束=Hooks+Policy+L1-L4 · 记忆=Memory · 身份=ID+凭证。",
+         "创建数字员工 = 为 Model 配一套专属 Harness。"]},
+
+ // B 能力装配
+ {id:"onto",g:"B",nm:"Ontology 切片",kind:"keep",tag:"认知/语境",
+  what:"某数字员工实际用的概念子集,定义认知边界。",not:"不是全量本体。",deps:[],
+  drill:["三层:行业(平台)→企业(管理员扩展)→场景切片(绑员工)。",
+         "进 System Prompt ②层;切片限定它『懂什么』→ 直接限定『能做什么』。",
+         "新概念回流:资料里未匹配概念 → 企业本体待审核队列(受 Change Policy 控制)。"]},
+ {id:"skill",g:"B",nm:"Skill / Binding",kind:"keep",tag:"能力打法",
+  what:"Skill=能力包本体;Binding=它在某员工上的挂载方式。",not:"Binding ≠ Skill 本体。",deps:["connector"],
+  drill:["运行期三件:① 按意图+ontologyRef 匹配 ② 加载 Binding 参数(阈值/审批链/字段映射)→ 注入④层+定 L1-L4 ③ 按 tools 字段转工具声明。",
+         "参数化/组合/派生/全新 是构建期决策,不在运行期。"]},
+ {id:"connector",g:"B",nm:"Connector",kind:"keep",tag:"系统通道",
+  what:"Type=类型定义(接口);Instance=租户配好认证的实例。",not:"Type 不含认证;Instance 不决定谁能用。",deps:["tenant"],
+  drill:["调用经 Gateway 代理,带数字员工 ID(可审计可限流)。",
+         "凭据按档位/权限裁剪后注入沙箱,沙箱只读不自取。"]},
+ {id:"memory",g:"B",nm:"Memory 记忆",kind:"keep",tag:"经验连续",
+  what:"三层:短期(会话)/中期(该员工经验)/长期(企业知识)。",not:"不是数据库 schema。",deps:["instance"],
+  drill:["读写时机:SessionStart 读摘要→⑥层 · 识别偏好即写 · 任务完成写摘要(走动作账『写记忆』)· SessionEnd 写会话摘要。",
+         "中期记忆按数字员工 ID 为 key,跨 ID 不可读(隔离)。"]},
+ {id:"sysprompt",g:"B",nm:"System Prompt 组装",kind:"keep",tag:"运行时现拼",
+  what:"运行时把 6 层现拼成给 Model 的完整指令。",not:"不是静态模板。",
+  deps:["onto","skill","connector","memory","policy"],
+  drill:["①平台指令 ②切片 ③约束 ④Skill指令 ⑤工具声明 ⑥记忆 + 用户消息(独立 message 防注入)。",
+         "预算超限:先裁旧记忆,切片和当前 Skill 指令不裁(正确性底线)。"]},
+
+ // C 执行管控
+ {id:"sandbox",g:"C",nm:"Sandbox 沙箱",kind:"common",tag:"隔离执行",
+  what:"Skill 执行的隔离环境 + API 代理。",not:"不是权限规则本身。",deps:["connector"],
+  drill:["autonomy 只存控制面、沙箱只读;只能用被授权的 Connector Instance。"]},
+ {id:"hooks",g:"C",nm:"Hooks 钩子",kind:"keep",tag:"链路扩展点",
+  what:"执行链路关键节点的扩展点(工具前后/审批前/出错…)。",not:"不承载业务流程。",deps:[],
+  drill:["8 个:SessionStart/PreIntentParse/PreToolUse/PostToolUse/PreApproval/PostExecution/SessionEnd/OnError。",
+         "可阻断的:PreIntentParse(敏感词)、PreToolUse(危险操作)、PreApproval(短路人工)。",
+         "原则:Orchestrator 只编排,管控全在 Hooks,不改内核可注入。"]},
+ {id:"policy",g:"C",nm:"PolicyEngine 策略",kind:"keep",tag:"规则评估",
+  what:"运行时评估规则,出 approve/deny/escalate/defer。",not:"不是审批人,不执行动作。",deps:["hooks"],
+  drill:["规则:scope+trigger+conditions+decision+escalation。",
+         "命中 scope 的规则按序匹配,第一条命中生效;都不命中→落该 Skill 的 L1-L4 默认。",
+         "escalate→待办转等回执;defer→追问补料。"]},
+ {id:"perm",g:"C",nm:"权限 L1-L4",kind:"keep",tag:"自主度等级",
+  what:"自主度等级,每个 Skill 独立设。",not:"不是身份。",deps:["skill"],
+  drill:["L1只建议 / L2规则内自主 / L3判断型(置信度阈值) / L4完全自主。",
+         "PreToolUse 按级裁剪:L1拦截转审批,L4仅异常通知。",
+         "管理员设的是天花板,用户提权不能超过。"]},
+ {id:"standing",g:"C",nm:"常驻指令",kind:"keep",tag:"永久权限边界",
+  what:"数字员工的永久权限边界 + 执行规范。",not:"不是一次性任务。",deps:["policy"],
+  drill:["authority/approval_gate/escalation/execution_rule。",
+         "approval_gate 命中→PolicyEngine escalate→待办按 escalation 链找审批人,timeout 沿升级链上移。"]},
+
+ // D 运行时耐久
+ {id:"task",g:"D",nm:"待办",kind:"new",core:true,tag:"能睡-醒的工作单元",
+  what:"能睡-醒很多次的工作,状态机载体。",not:"不是一次对话;不记对外动作做没做(那是动作账)。",deps:["signal"],
+  drill:["字段:身份(租户/员工/根/父id)·进度(状态/版本/当前步/目标/产出)·睡醒(醒来时间/分桶/在等什么)·租约(执行租约/到期)·熔断(重试/超时/重排次数/同因签名)·升级链。",
+         "状态:新建→待派→在跑→{完成|等回执|等资源|等外部}→(超时)升级中→{待派重排|耗尽}。",
+         "睡=进等待态放掉执行槽(零资源);醒=匹配信号回待派;续=租约过期被巡检回收。",
+         "守卫:回执非法→重问不流转;证据不足(口头 vs 要实证)→待补证。"]},
+ {id:"signal",g:"D",nm:"信号",kind:"new",core:true,tag:"一切唤醒源",
+  what:"一切唤醒源的统称,落同一张表,走同一执行路径。",not:"不是消息队列;不记执行结果。",deps:[],
+  drill:["五源:用户消息/外部事件/定时/人工回执/内部唤醒。被动主动只是来源不同。",
+         "去重:唯一(待办id,去重键),去重键不含重试次数。",
+         "排序:同待办按 created_at 先到先处理。",
+         "冲突:同窗『回执』优先于『定时超时』。"]},
+ {id:"ledger",g:"D",nm:"动作账",kind:"new",core:true,tag:"只做一次",
+  what:"对外动作的登记簿,实现只做一次。",not:"不是日志;不记任务进度。",deps:["task"],
+  drill:["登记键=hash(待办id,当前步,动作类型,业务键),★不含重试次数。",
+         "三步:登记→看状态(已完成跳过/待提交执行)→标记已完成。",
+         "五类:发消息/改外部/扣款/写记忆/唤醒下游。失败留待提交下次接着做。",
+         "异步投递(outbox):状态变更与对外动作同事务绑定,投递工重试,不重不丢。"]},
+ {id:"loop-advance",g:"D",nm:"推进循环",kind:"common",tag:"可多开,无状态",
+  what:"有信号就推进对应待办。",not:"不管定时/恢复。",deps:["task","signal"],
+  drill:["认领:行锁+SKIP LOCKED(同待办串行,多进程不抢)。",
+         "推进:逐条消费信号→decide()→版本号 CAS;CAS 失败整批回滚重来。"]},
+ {id:"loop-timer",g:"D",nm:"定时循环",kind:"common",tag:"选主,只一个",
+  what:"到点的待办投『定时信号』,定时变成普通唤醒。",not:"不直接执行。",deps:["task"],
+  drill:["原子认领:UPDATE 醒来时间=NULL WHERE 到点 RETURNING id(置空即认领,防双触发)。",
+         "远近分桶:7 天内 near 高频扫,远期 far 低频迁移。"]},
+ {id:"loop-patrol",g:"D",nm:"巡检循环",kind:"common",tag:"选主,崩溃恢复",
+  what:"崩溃恢复 + 扫 3 条自检规则。",not:"不处理正常推进。",deps:["task"],
+  drill:["回收:在跑但租约过期→拨回待派,重试+1。",
+         "自检 3 条:①在跑⟺有租约,睡⟺无租约 ②同待办信号串行 ③每条已完成动作对应现实恰好一次。",
+         "选主:lease+心跳+任期,15s 无心跳可抢。"]},
+ {id:"execpool",g:"D",nm:"执行池",kind:"common",tag:"拉沙箱跑",
+  what:"被要求跑某步时拉沙箱、注入(切片+Skill+记忆)、心跳续约。",not:"不决定要不要跑。",deps:["sandbox"],
+  drill:["占执行槽=写租约;每 20s 续约证明还活着;跑完回写+转状态+detach。"]},
+
+ // E 评估与成长
+ {id:"eval",g:"E",nm:"Eval 评估",kind:"keep",tag:"做得好不好",
+  what:"双维:客观(用例通过率)+主观(👍👎占比)。",not:"不直接放权(经晋升判定)。",deps:["skill"],
+  drill:["双维缺一不可:全过但不满→补用例;满但不过→更新用例。",
+         "三层阈值:模板默认(≥85%/≥80%)→企业调整→用户确认。",
+         "负反馈闭环:👎→追问正确答案→三元组用例→下次发现不达标→触发 Skill 优化。",
+         "退化检测:周期跑基准+满意度,下滑预警。"]},
+ {id:"promote",g:"E",nm:"晋升判定",kind:"keep",tag:"分数驱动",
+  what:"eval 分驱动档位升降 + L1-L4 放权。",not:"不是人工开关。",deps:["eval"],
+  drill:["Training→Intern: eval≥80%;Intern→Active: ≥85%+主管批。",
+         "不降级回实习(配置/环境变了→对症处理)。",
+         "放权:系统荐→人确认→生效记审计→随时可回退。"]},
+ {id:"mode",g:"E",nm:"档位",kind:"new",tag:"生命周期模式",
+  what:"生命周期的配置模式(Hiring/Training/Intern/Active)。",not:"不是四套系统,不引入新机制。",deps:["promote"],
+  drill:["= 调三开关:沙箱(隔离↔生产)·审批(全审批↔按Policy)·评估(高强度↔周期)。",
+         "不设硬性最长实习期,但有停滞预警/长期未达标提醒;用户可随时辞退。"]},
+];
+
+const board = document.getElementById("board");
+const detail = document.getElementById("detail");
+const byId = Object.fromEntries(M.map(m=>[m.id,m]));
+let sel = null;
+
+function render(){
+  board.innerHTML = "";
+  for(const g of GROUPS){
+    const col = document.createElement("div");
+    col.className = "col";
+    col.innerHTML = `<h2>${g.id} · ${g.name}</h2>`;
+    for(const m of M.filter(x=>x.g===g.id)){
+      const c = document.createElement("div");
+      c.className = "card" + (sel===m.id?" sel":"");
+      c.dataset.id = m.id;
+      const badge = m.kind==="new" ? '<span class="badge new">新词</span>'
+                  : m.core ? '<span class="badge core">核心</span>' : '';
+      c.innerHTML = `${badge}<div class="nm">${m.nm}</div><div class="tag">${m.tag}</div>`;
+      c.onclick = ()=>select(m.id);
+      col.appendChild(c);
+    }
+    board.appendChild(col);
+  }
+  applyView();
+}
+
+function select(id){
+  sel = id;
+  const m = byId[id];
+  detail.className = "";
+  const depsHtml = m.deps.length
+     ? `<div class="deps">${m.deps.map(d=>`<span onclick="select('${d}')">${byId[d]?byId[d].nm:d}</span>`).join("")}</div>`
+     : '<span style="color:var(--dim)">无</span>';
+  detail.innerHTML = `
+    <div class="dname">${m.nm}</div>
+    <div class="dgrp">${GROUPS.find(g=>g.id===m.g).name}${m.kind==="new"?" · slot 新词":m.core?" · 耐久核心":""}</div>
+    <div class="sec"><div class="k">是什么</div><div class="v">${m.what}</div></div>
+    <div class="sec"><div class="k">不是什么</div><div class="v notwhat">${m.not}</div></div>
+    <div class="sec"><div class="k">依赖谁</div><div class="v">${depsHtml}</div></div>
+    <div class="sec"><div class="k">下钻详情</div><ul class="drill">${m.drill.map(d=>`<li>${d}</li>`).join("")}</ul></div>
+  `;
+  document.querySelectorAll(".card").forEach(c=>c.classList.toggle("sel",c.dataset.id===id));
+}
+
+let curView = "all";
+function applyView(){
+  const set = VIEWS[curView];
+  document.querySelectorAll(".card").forEach(c=>{
+    c.classList.toggle("dim", set && !set.includes(c.dataset.id));
+  });
+}
+
+document.querySelectorAll(".vbtn").forEach(b=>{
+  b.onclick = ()=>{
+    curView = b.dataset.v;
+    document.querySelectorAll(".vbtn").forEach(x=>x.classList.toggle("active",x===b));
+    applyView();
+  };
+});
+
+render();
+</script>
+</body>
+</html>
